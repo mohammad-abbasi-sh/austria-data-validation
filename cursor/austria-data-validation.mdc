@@ -1,0 +1,22 @@
+---
+description: Validate Austrian identifiers (SVNR, UID/ATU, AT IBAN, Firmenbuch FN, Abgabenkonto, PLZ, +43 phone, BIC) with check-digit arithmetic, not shape guessing
+globs:
+alwaysApply: false
+---
+
+# Austria data validation
+
+When code or data touches Austrian identifiers, do not validate by shape.
+Run the bundled checker (zero-dependency Python stdlib):
+
+`python3 skills/austria-data-validation/scripts/austria_data_validation.py check <kind> <value>`
+`python3 skills/austria-data-validation/scripts/austria_data_validation.py audit <file.csv>`
+
+Rules: SVNR check digit is the 4th digit (mod-11; month 13/14 = unknown
+birth date); UID is `ATU` + 8 digits with a weighted check digit (the U is
+mandatory, `ATU12345678` is a failing placeholder); AT IBAN is 20 chars,
+mod-97; Firmenbuchnummer needs its check letter (`FN 123456a`); the
+Abgabenkonto `12-345/6789` is not the UID and not the FN; Austrian PLZ is
+4 digits (5 digits = German); `+43 (0)…` is undialable, drop the trunk 0.
+"Valid" means could-have-been-issued — existence needs VIES/Firmenbuch/
+the bank. Never invent check digits or generate SVNRs.
